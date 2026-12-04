@@ -1,0 +1,120 @@
+AI USAGE STATEMENT
+CSE 489 Lab Exam - Smart Geo-Tagged Landmarks (v5)
+Student: Arafat Haque Biswas (ID 24241325)
+
+(Draft prepared with the AI tool's help as a factual record. Sections
+marked "TO BE COMPLETED BY THE STUDENT" must be written by me before
+submission.)
+
+
+1. TOOL USED
+------------
+Claude Code (Anthropic), model Claude Opus 5.5, run from VS Code on
+3-4 December 2026.
+
+
+2. WHAT I ASKED THE AI TO DO
+----------------------------
+I gave it the exam PDF (CSE_489_Lab_Exam_v5.pdf) and the API reference
+(API_Reference.html). I asked it to:
+  - analyse both documents and compare them with the existing code;
+  - write a step-by-step implementation roadmap (ROADMAP.md) with phases,
+    tasks, security notes and testing procedures;
+  - implement the app by following that roadmap, testing each feature
+    and recording blockers and plan changes;
+  - finally review the whole project against the PDF requirements;
+  - prepare the finished project for GitHub: check which files must not
+    be uploaded and plan the upload as six feature-based commits.
+
+
+3. WHAT THE AI PRODUCED
+-----------------------
+- ROADMAP.md: requirement analysis, gap analysis (there was no existing
+  app code; the HTML file is API documentation), phased plan with
+  checkboxes, a requirements traceability table and a blockers log.
+- Gradle build configuration (version catalog, app module, wrapper).
+- All application source code in app/src/main: networking (Retrofit),
+  Room cache and visit queue, the WorkManager VisitSyncWorker,
+  repositories, ViewModels and every Compose screen.
+- All automated tests in app/src/test: unit, Room/WorkManager
+  (Robolectric) and Compose UI tests.
+- README.txt and the first draft of this file.
+- For testing only: a temporary local copy of the API, kept outside this
+  project, used for one emulator run because my key is rejected. It has
+  been deleted, and the app can no longer reach anything except the
+  official server. The real backend was only read (GET requests, to
+  check the response format and diagnose the 403) and never modified.
+- Git/GitHub preparation (4 Dec 2026): it checked which files must not
+  be uploaded (build folders, Gradle and IDE caches, local.properties
+  with the SDK path and key), extended .gitignore, corrected the JDK
+  requirement in README.txt (Gradle runs on JDK 25), and wrote the
+  git add / commit / push commands for six feature-based commits. In a
+  temporary copy holding only the 86 files to be uploaded (no
+  local.properties, no key), it checked that the debug and release
+  builds succeed and the tests pass (60 passed, 1 skipped because no
+  key was set, 0 failed). It did not run git commit or git push and did
+  not change any GitHub settings or collaborators.
+- Note on the Git history: the six commits in this repository are
+  staged imports of the already-completed project, grouped by feature.
+  They do not show the order in which the code was written. All code in
+  them was produced with the AI as described in this file.
+
+
+4. HOW THE AI'S OUTPUT WAS CHECKED
+----------------------------------
+- 61 automated tests (./gradlew :app:testDebugUnitTest) cover: request
+  method and encoding of every endpoint (JSON visit, multipart create,
+  form-urlencoded delete/restore), error mapping (403/404/5xx/offline),
+  lenient parsing, Room queries, the background worker (polling until
+  done, offline retry, backoff, failed and unknown jobs, no duplicate
+  visits after a restart), WorkManager's network constraint, and UI flows
+  for all four tabs.
+- Android Lint: 0 errors.
+- Emulator run (Pixel 8, Android 14) against the temporary local copy
+  (test data, so not proof of real data):
+  live map tiles, the location-permission prompt, real GPS -> visit ->
+  background polling -> distance, the Activity screen, an offline visit
+  that survived a force-stop and was sent exactly once after reconnecting,
+  the camera, and form validation.
+- Seven real bugs were found this way and fixed: (1) every photo selection
+  failed with "Cannot open the selected image"; (2) the list jumped to
+  the bottom after re-sorting; (3) an empty key line in local.properties
+  hid the environment variable; (4) wrong wording ("1 visits");
+  (5) messages were hidden behind the details sheet; (6) a location
+  lookup could hang forever; (7) distances were rounded instead of shown
+  as returned.
+- At my request the AI also simplified the UI (fewer controls per
+  screen, shorter messages, no technical wording), then audited the app
+  for test URLs, mock data and invented values, removed the remaining
+  test hooks, and made missing server values show as "-" instead of 0.
+- After the faculty fixed my key (3 Dec 2026, ~11:55) the app was checked
+  against the REAL server on the emulator: real landmarks, images,
+  scores, map, sorting/filtering, GPS, an online visit and an offline
+  visit synced by WorkManager. Write tests were done only with my
+  permission. The AI made one mistake: a test visit went to the wrong
+  landmark (Ratargul instead of Sundarbans); it reported this at once.
+- Real-server testing found that the app's upload was blocked by the
+  server's firewall (a header Retrofit adds); the AI found the cause
+  with requests that could not create anything and fixed it. One test
+  landmark (#18 "Test - CSE489 check") was created to confirm.
+- While the server was unreachable from my network (from ~12:13), the app was checked to keep
+  running and keep showing the cached real landmarks.
+- On 4 Dec 2026 (server reachable again, with my permission): one
+  landmark was uploaded from the app (#93, photo + GPS), and test
+  landmark #18 was deleted and restored from the app; each was checked
+  on the server, in the list and on the map. No visits were sent.
+  Final run: 61 tests pass, lint 0 errors, debug and release builds OK.
+
+
+5. MY OWN REVIEW AND CHANGES          [TO BE COMPLETED BY THE STUDENT]
+------------------------------------
+- What I read and understood in the code (architecture, offline queue,
+  WorkManager polling):
+- What I tested myself on my phone/emulator and the results:
+- What I changed or decided differently, and why:
+
+
+6. JUSTIFICATION OF AI USE            [TO BE COMPLETED BY THE STUDENT]
+--------------------------------------
+- Why I used AI for this exam and how it fits the course's AI policy:
+- What I learned:
