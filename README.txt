@@ -267,7 +267,9 @@ needed (system camera + Photo Picker).
   camera, offline sync after a force-stop) on an emulator. These found
   real bugs: for example, every photo selection failed at first,
   messages were hidden behind the details sheet, and a location lookup
-  could hang.
+  could hang. That emulator run used a temporary local copy of the API,
+  kept outside the project and deleted afterwards, so it does not count
+  as a real-API test; the real-API checks are listed in section 8.
 
 
 ==========================================================================
