@@ -16,7 +16,7 @@ class StatefulFakeApi(private val validKey: String) : Dispatcher() {
 
     data class Call(val method: String, val action: String, val contentType: String, val body: String, val query: String)
 
-    private data class Row(val id: Int, val title: String, val lat: Double, val lon: Double, val score: Double, val visits: Int, var active: Boolean = true)
+    private data class Row(val id: Int, val title: String, var lat: Double, var lon: Double, var score: Double, val visits: Int, var active: Boolean = true)
 
     val calls = CopyOnWriteArrayList<Call>()
 
@@ -26,6 +26,18 @@ class StatefulFakeApi(private val validKey: String) : Dispatcher() {
     /** Simulates someone else soft-deleting a landmark on the server. */
     fun deactivate(id: Int) {
         rows.first { it.id == id }.active = false
+    }
+
+    /** Simulates a score change on the server (for example after other people's visits). */
+    @Synchronized
+    fun setScore(id: Int, score: Double) {
+        rows.first { it.id == id }.score = score
+    }
+
+    /** Puts a landmark at exactly the same coordinates as another one. */
+    @Synchronized
+    fun moveTo(id: Int, lat: Double, lon: Double) {
+        rows.first { it.id == id }.apply { this.lat = lat; this.lon = lon }
     }
     private val rows = CopyOnWriteArrayList(
         listOf(

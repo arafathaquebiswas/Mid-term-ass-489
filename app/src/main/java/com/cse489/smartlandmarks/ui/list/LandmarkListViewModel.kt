@@ -30,18 +30,16 @@ class LandmarkListViewModel(repository: LandmarkRepository) : ViewModel() {
     private val minScore = MutableStateFlow<Double?>(null)
 
     val uiState: StateFlow<LandmarkListUiState> =
-        combine(repository.activeLandmarks, sortOrder, minScore) { all, order, requestedMin ->
-            val steps = scoreSteps(all)
-            // Snap to a real score; the lowest score means "no filter". Survives data changes.
-            val effectiveMin = requestedMin?.let { wanted -> steps.firstOrNull { it >= wanted } }
-                ?.takeIf { it > steps.first() }
+        combine(repository.activeLandmarks, sortOrder, minScore) { all, order, chosenMin ->
+            // The chosen minimum is kept exactly, even when a refresh removes or changes that score,
+            // so the chip, the count and the list always describe the same filter.
             LandmarkListUiState(
                 loaded = true,
-                items = applySortAndFilter(all, order, effectiveMin),
+                items = applySortAndFilter(all, order, chosenMin),
                 totalCount = all.size,
                 sortOrder = order,
-                minScore = effectiveMin,
-                scoreSteps = steps,
+                minScore = chosenMin,
+                scoreSteps = scoreSteps(all),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LandmarkListUiState())
 
@@ -49,7 +47,7 @@ class LandmarkListViewModel(repository: LandmarkRepository) : ViewModel() {
         sortOrder.value = order
     }
 
-    /** null (or the lowest score) clears the filter. */
+    /** null clears the filter. Only the user changes it: a refresh never does. */
     fun setMinScore(value: Double?) {
         minScore.value = value
     }

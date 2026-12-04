@@ -364,12 +364,72 @@ class AppUiTest {
     fun tapping_a_map_marker_opens_the_details_sheet() {
         startApp()
         waitForText("9 landmarks")
+        // Sundarbans sits alone in the west of the country, so its pin does not overlap others.
+        tapMapPin(21.9497, 89.1833, "15_map_before_marker_tap")
+        waitForText("Visit this landmark")
+        waitForText("Sundarbans Mangrove Forest")
+    }
+
+    @Test
+    fun landmarks_at_the_same_spot_open_a_chooser_on_the_map() {
+        api.moveTo(4, 21.9497, 89.1833) // Jaflong gets exactly the Sundarbans coordinates
+        startApp()
+        waitForText("9 landmarks") // still one marker per landmark
+        tapMapPin(21.9497, 89.1833, "16_map_same_spot")
+        waitForText("2 landmarks here")
+        assertTrue("highest score first", top("Jaflong") < top("Sundarbans Mangrove Forest"))
+        snap("17_same_spot_chooser")
+        compose.onNodeWithText("Jaflong").performClick()
+        waitForText("Visit this landmark")
+        assertTrue(gone("2 landmarks here"))
+        waitForText("Jaflong")
+    }
+
+    @Test
+    fun minimum_score_filter_stays_after_a_refresh_changes_the_scores() {
+        startApp()
+        tab("Landmarks")
+        waitForText("9 of 9")
+        compose.onNodeWithText("Min score").performClick()
+        val slider = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(7f) } // highest score: Jaflong 128.37
+        waitForText("1 of 9")
+        compose.onNodeWithText("Score ≥ 128.37").assertExists()
+
+        // Jaflong drops to 100 on the server. The chosen filter stays, so nothing matches any more.
+        api.setScore(4, 100.0)
+        compose.onNodeWithContentDescription("Refresh landmarks").performSemanticsAction(SemanticsActions.OnClick)
+        waitForText("0 of 9")
+        compose.onNodeWithText("Score ≥ 128.37").assertExists()
+        compose.onNodeWithText("Nothing matches").assertExists()
+
+        // 67.5 chosen, then that landmark drops to 60: the chip must not silently jump to the next score (100).
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(5f) } // 0, 12.44, 27.69, 48.46, 53.33, 67.5
+        waitForText("3 of 9")
+        compose.onNodeWithText("Score ≥ 67.5").assertExists()
+        api.setScore(1, 60.0)
+        compose.onNodeWithContentDescription("Refresh landmarks").performSemanticsAction(SemanticsActions.OnClick)
+        waitForText("2 of 9") // Ahsan Manzil 117.09 and Jaflong 100
+        compose.onNodeWithText("Score ≥ 67.5").assertExists()
+
+        // The leftmost stop means "no filter", and so does Clear.
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        waitForText("9 of 9")
+        compose.onNodeWithText("Min score").assertExists()
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
+        waitForText("Score ≥ 48.46")
+        compose.onNodeWithText("Clear").performClick()
+        waitForText("9 of 9")
+        compose.onNodeWithText("Min score").assertExists()
+    }
+
+    /** Taps the head of the pin drawn at these coordinates. */
+    private fun tapMapPin(lat: Double, lon: Double, snapName: String) {
         var map: MapView? = null
         compose.activityRule.scenario.onActivity { map = findMapView(it.window.decorView) }
         val mapView = map!!
-        snap("15_map_before_marker_tap") // osmdroid only hit-tests markers that have been drawn
-        // Sundarbans sits alone in the west of the country, so its pin does not overlap others.
-        val pin = mapView.projection.toPixels(GeoPoint(21.9497, 89.1833), null)
+        snap(snapName) // osmdroid only hit-tests markers that have been drawn
+        val pin = mapView.projection.toPixels(GeoPoint(lat, lon), null)
         val x = pin.x.toFloat()
         val y = pin.y.toFloat() - 20 * context.resources.displayMetrics.density // inside the pin head
         val start = SystemClock.uptimeMillis()
@@ -378,8 +438,6 @@ class AppUiTest {
             mapView.dispatchTouchEvent(MotionEvent.obtain(start, start + 40, MotionEvent.ACTION_UP, x, y, 0))
         }
         ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS) // let the single-tap timeout elapse
-        waitForText("Visit this landmark")
-        waitForText("Sundarbans Mangrove Forest")
     }
 
     private fun findMapView(view: View): MapView? = when (view) {

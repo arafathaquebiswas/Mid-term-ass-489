@@ -11,7 +11,14 @@ object Formatters {
 
     private fun twoDecimals(locale: Locale) = DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(locale))
 
-    fun score(value: Double, locale: Locale = Locale.getDefault()): String = twoDecimals(locale).format(value)
+    /** Two decimals at most. A tiny negative such as -0.004 (or -0.0) would print as "-0"; it is shown as "0". */
+    fun score(value: Double, locale: Locale = Locale.getDefault()): String {
+        val format = twoDecimals(locale)
+        val text = format.format(value)
+        // Checks the printed text itself, so it matches whatever rounding this device's DecimalFormat used.
+        val shown = runCatching { format.parse(text)?.toDouble() }.getOrNull() ?: return text
+        return if (shown == 0.0) format.format(0.0) else text
+    }
 
     /** Distance exactly as the server returns it, in metres (e.g. "1,168.92 m"). */
     fun distance(meters: Double?, locale: Locale = Locale.getDefault()): String =

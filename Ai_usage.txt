@@ -91,19 +91,20 @@ Claude requested my permission before performing operations that could change da
 
 **Final testing**
 
-The application was tested using a Pixel 8 emulator running Android 14.
+The application was initially tested using a Pixel 8 emulator running Android 14. The testing covered landmark display, GPS location, sorting, filtering, offline synchronization, image uploading, deletion and restoration.
 
-The testing covered landmark display, map markers, sorting, filtering, GPS location, visits, background processing, offline synchronization, image uploading, deletion and restoration.
+During the final review I asked Claude to check the offline functionality, score accuracy, sorting and minimum score filtering. Some problems were found and Claude helped fix them. Three additional automated tests were added.
 
 The final testing results were
 
-- 61 automated tests passed with the API key
+- 64 automated tests passed
 - Android Lint reported 0 errors
 - Debug build successful
 - Release build successful
 
-The project was also checked without the local API key. Both builds were successful with 60 tests passed and 1 skipped. No tests failed.
+The earlier version was also checked without the local API key with 60 tests passed and 1 skipped. No tests failed.
 
+The latest changes could not be tested on the official server or emulator because of network connectivity and disk space problems.
 ## 5. My Contribution
 
 I started by reading the project requirements and researching the topics that were needed for each feature.

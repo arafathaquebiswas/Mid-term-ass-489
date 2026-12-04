@@ -154,23 +154,34 @@ private fun ListControls(
         }
         AnimatedVisibility(visible = filterOpen) {
             val steps = state.scoreSteps
-            if (steps.size < 2) {
-                Text(
-                    "All landmarks have the same score.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // One stop per real score, so outliers cannot make the slider unusable.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (steps.size < 2) {
+                    Text(
+                        "All landmarks have the same score.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                    )
+                } else {
+                    // One stop per real score, so outliers cannot make the slider unusable. The thumb sits on the
+                    // first score the filter keeps (the last stop if a refresh left no score that high).
+                    val position = state.minScore?.let { min ->
+                        steps.indexOfFirst { it >= min }.takeIf { it >= 0 } ?: steps.lastIndex
+                    } ?: 0
                     Slider(
-                        value = steps.indexOf(state.minScore ?: steps.first()).coerceAtLeast(0).toFloat(),
-                        onValueChange = { onMinScoreChange(steps[it.roundToInt().coerceIn(0, steps.lastIndex)]) },
+                        value = position.toFloat(),
+                        // The leftmost stop means "no filter", so landmarks without a score are shown too.
+                        onValueChange = {
+                            val index = it.roundToInt().coerceIn(0, steps.lastIndex)
+                            onMinScoreChange(if (index == 0) null else steps[index])
+                        },
                         valueRange = 0f..steps.lastIndex.toFloat(),
                         steps = (steps.size - 2).coerceAtLeast(0),
                         modifier = Modifier.weight(1f),
                     )
+                }
+                // Also shown without a slider, so a filter kept after a refresh can always be removed.
+                if (steps.size >= 2 || state.minScore != null) {
                     TextButton(onClick = { onMinScoreChange(null) }, enabled = state.minScore != null) { Text("Clear") }
                 }
             }

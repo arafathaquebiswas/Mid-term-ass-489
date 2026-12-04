@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.stateIn
  */
 class AppContainer(
     context: Context,
-    /** Debug builds may point at a local test double via local.properties; release = official server. */
+    /** Always the official server in debug and release builds; only the automated tests pass a MockWebServer URL. */
     val baseUrl: String = BuildConfig.API_BASE_URL,
     defaultApiKey: String = BuildConfig.DEFAULT_API_KEY,
     locationSource: LocationSource? = null,

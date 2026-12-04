@@ -54,6 +54,10 @@ R2  Map view
       all other markers look the same.
     - Tapping a marker opens a details sheet (image, score, visits,
       average distance, coordinates, Visit and Delete buttons).
+    - Some landmarks have exactly the same coordinates, so their markers
+      lie on top of each other. Tapping such a spot lists all of them
+      (title and score) and any one can be opened. The coordinates are
+      never moved.
 
 R3  Visit feature
     - Gets the current GPS position (Fused Location Provider; asks for
@@ -70,6 +74,8 @@ R4  Landmarks list
     - Each item shows image, title, score (coloured badge) and visit info.
     - Sort by score (highest/lowest first); minimum-score filter whose
       slider steps through the real scores; "X of Y"; pull-to-refresh.
+    - The chosen minimum score stays after a refresh, even if that score
+      changes or disappears; only the user changes or clears it.
 
 R5  Activity screen
     - Recent visits newest first, each with landmark name, visit date/time
@@ -189,6 +195,15 @@ UI only observes Room (Kotlin Flow).
 - After a restart, WorkManager re-runs pending work. The app also
   re-schedules the sync on start-up and whenever connectivity returns,
   then refreshes the landmark cache.
+- Duplicate visits: the app sends each visit once. A second tap is
+  ignored while a visit is being saved, only one sync run works at a
+  time, and a visit that already has a job_id is only polled, never sent
+  again. One rare case remains. visit_landmark takes only landmark_id,
+  user_lat and user_lon, with no request id, so the server cannot tell a
+  repeated request from a new one. If the server accepts a visit but the
+  reply never arrives (the connection drops at that moment), the visit
+  is still QUEUED and is sent again later, and the server may record it
+  twice. The app cannot prevent this without a change to the API.
 - Creating, deleting and restoring landmarks need a connection; offline
   the app explains this in a dialog instead of failing silently.
 
@@ -235,8 +250,9 @@ needed (system camera + Photo Picker).
 
 - Asynchronous visits: the distance is not in the visit response. This
   needed a persisted job queue and polling with WorkManager rather than a
-  loop or timer, plus care never to send the same visit twice when a run
-  is interrupted.
+  loop or timer, plus care not to send the same visit twice when a run
+  is interrupted (section 4 describes the one case the API itself cannot
+  prevent).
 - One mechanism for two jobs: the same worker drains the offline queue
   and polls jobs, using "append" scheduling so a run in progress is never
   cancelled mid-request.
@@ -298,12 +314,12 @@ Install:   ./gradlew :app:installDebug
 Tests:     ./gradlew :app:testDebugUnitTest
 Lint:      ./gradlew :app:lintDebug
 
-Tests (61, JVM, no device needed): API encodings and error mapping
+Tests (64, JVM, no device needed): API encodings and error mapping
 (MockWebServer), lenient parsing, Room DAOs, the sync worker (polling,
 offline retry, backoff, failures), real WorkManager constraints, and
 Compose UI flows for all four tabs (Robolectric) against a stateful fake
 API. One test checks the configured key and is skipped when no key is
-set in local.properties, so a fresh clone shows 60 passed, 1 skipped.
+set in local.properties, so a fresh clone shows 63 passed, 1 skipped.
 
 
 ==========================================================================
@@ -347,8 +363,28 @@ requirements were checked against the REAL official API:
   Test data left on the server (created on purpose, with permission):
   landmarks #18 and #93, and two test visits from 3 Dec.
 
-  Automated tests: 61 pass (they simulate server answers inside the
-  tests; none of that code is in the app). Android Lint: 0 errors
-  (1 cosmetic warning). Debug and release builds succeed. The built
-  APKs contain only the official server address and no test or sample
-  data. Not yet tried on a physical phone.
+  Automated tests (4 Dec, 15:57, before the fixes below): 61 pass (they
+  simulate server answers inside the tests; none of that code is in the
+  app). Android Lint: 0 errors (1 cosmetic warning). Debug and release
+  builds succeed. The built APKs contain only the official server
+  address and no test or sample data. Not yet tried on a physical phone.
+
+  Small fixes after the final check (4 Dec, evening):
+  A last review (real server data saved earlier that day, plus
+  simulated changes) found these problems, and they are now fixed:
+  - The minimum-score filter could clear itself, or change its value,
+    after a refresh when the chosen score changed or disappeared. The
+    chosen value now stays until the user changes or clears it.
+  - Several real landmarks have exactly the same coordinates, so their
+    markers hid each other. Tapping that spot now lists all of them.
+  - A score just below zero (such as -0.004) could be shown as "-0".
+    It is now shown as "0".
+  - An out-of-date code comment about a local test server was fixed.
+  The rare duplicate-visit case that the API cannot prevent is explained
+  in section 4.
+  After the fixes: 64 automated tests pass. Three of them are new and
+  fail on the old code. Android Lint shows 0 errors (1 cosmetic
+  warning), and the debug and release builds succeed. The official
+  server could not be reached from this network that evening, so these
+  fixes were checked only with automated tests, not on the emulator or
+  the real server.

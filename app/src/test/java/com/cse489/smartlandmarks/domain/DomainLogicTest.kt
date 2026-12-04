@@ -86,6 +86,17 @@ class DomainLogicTest {
     }
 
     @Test
+    fun `a score that rounds to zero is shown as 0, never -0`() {
+        assertEquals("0", Formatters.score(-0.0, Locale.US))
+        assertEquals("0", Formatters.score(-0.004, Locale.US))
+        assertEquals("0", Formatters.score(0.004, Locale.US))
+        assertEquals("0", Formatters.score(-0.0, Locale.GERMANY))
+        // Real negatives keep their sign.
+        assertEquals("-0.01", Formatters.score(-0.006, Locale.US))
+        assertEquals("-1,551,514.4", Formatters.score(-1551514.395609125, Locale.US))
+    }
+
+    @Test
     fun `formats scores, distances and times`() {
         assertEquals("27.8", Formatters.score(27.8, Locale.US))
         assertEquals("0", Formatters.score(0.0, Locale.US))
