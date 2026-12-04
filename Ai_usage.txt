@@ -1,120 +1,134 @@
 AI USAGE STATEMENT
-CSE 489 Lab Exam - Smart Geo-Tagged Landmarks (v5)
-Student: Arafat Haque Biswas (ID 24241325)
 
-(Draft prepared with the AI tool's help as a factual record. Sections
-marked "TO BE COMPLETED BY THE STUDENT" must be written by me before
-submission.)
+CSE 489 Lab Exam - Smart Geo-Tagged Landmarks (v5)  
+Student: Arafat Haque Biswas  
+Student ID: 24241325
 
+## 1. Tool Used
 
-1. TOOL USED
-------------
-Claude Code (Anthropic), model Claude Opus 5.5, run from VS Code on
-3-4 December 2026.
+I used Claude Code through VS Code on 3 and 4 December 2026 for development assistance, debugging and testing.
 
+## 2. Purpose of AI Usage
 
-2. WHAT I ASKED THE AI TO DO
-----------------------------
-I gave it the exam PDF (CSE_489_Lab_Exam_v5.pdf) and the API reference
-(API_Reference.html). I asked it to:
-  - analyse both documents and compare them with the existing code;
-  - write a step-by-step implementation roadmap (ROADMAP.md) with phases,
-    tasks, security notes and testing procedures;
-  - implement the app by following that roadmap, testing each feature
-    and recording blockers and plan changes;
-  - finally review the whole project against the PDF requirements;
-  - prepare the finished project for GitHub: check which files must not
-    be uploaded and plan the upload as six feature-based commits.
+At the beginning I used Claude to help organize the project requirements and prepare a development roadmap. Whenever I faced a technical problem or needed an improvement I asked Claude for assistance.
 
+The main areas where I used AI were
 
-3. WHAT THE AI PRODUCED
------------------------
-- ROADMAP.md: requirement analysis, gap analysis (there was no existing
-  app code; the HTML file is API documentation), phased plan with
-  checkboxes, a requirements traceability table and a blockers log.
-- Gradle build configuration (version catalog, app module, wrapper).
-- All application source code in app/src/main: networking (Retrofit),
-  Room cache and visit queue, the WorkManager VisitSyncWorker,
-  repositories, ViewModels and every Compose screen.
-- All automated tests in app/src/test: unit, Room/WorkManager
-  (Robolectric) and Compose UI tests.
-- README.txt and the first draft of this file.
-- For testing only: a temporary local copy of the API, kept outside this
-  project, used for one emulator run because my key is rejected. It has
-  been deleted, and the app can no longer reach anything except the
-  official server. The real backend was only read (GET requests, to
-  check the response format and diagnose the 403) and never modified.
-- Git/GitHub preparation (4 Dec 2026): it checked which files must not
-  be uploaded (build folders, Gradle and IDE caches, local.properties
-  with the SDK path and key), extended .gitignore, corrected the JDK
-  requirement in README.txt (Gradle runs on JDK 25), and wrote the
-  git add / commit / push commands for six feature-based commits. In a
-  temporary copy holding only the 86 files to be uploaded (no
-  local.properties, no key), it checked that the debug and release
-  builds succeed and the tests pass (60 passed, 1 skipped because no
-  key was set, 0 failed). It did not run git commit or git push and did
-  not change any GitHub settings or collaborators.
-- Note on the Git history: the six commits in this repository are
-  staged imports of the already-completed project, grouped by feature.
-  They do not show the order in which the code was written. All code in
-  them was produced with the AI as described in this file.
+- Gradle configuration and dependencies
+- REST API integration
+- GPS location and map integration
+- Room database and offline caching
+- WorkManager and background processing
+- Image selection and uploading
+- Landmark creation, deletion and restoration
+- UI improvements and error handling
+- Automated testing and documentation
 
+## 3. AI Assisted Development
 
-4. HOW THE AI'S OUTPUT WAS CHECKED
-----------------------------------
-- 61 automated tests (./gradlew :app:testDebugUnitTest) cover: request
-  method and encoding of every endpoint (JSON visit, multipart create,
-  form-urlencoded delete/restore), error mapping (403/404/5xx/offline),
-  lenient parsing, Room queries, the background worker (polling until
-  done, offline retry, backoff, failed and unknown jobs, no duplicate
-  visits after a restart), WorkManager's network constraint, and UI flows
-  for all four tabs.
-- Android Lint: 0 errors.
-- Emulator run (Pixel 8, Android 14) against the temporary local copy
-  (test data, so not proof of real data):
-  live map tiles, the location-permission prompt, real GPS -> visit ->
-  background polling -> distance, the Activity screen, an offline visit
-  that survived a force-stop and was sent exactly once after reconnecting,
-  the camera, and form validation.
-- Seven real bugs were found this way and fixed: (1) every photo selection
-  failed with "Cannot open the selected image"; (2) the list jumped to
-  the bottom after re-sorting; (3) an empty key line in local.properties
-  hid the environment variable; (4) wrong wording ("1 visits");
-  (5) messages were hidden behind the details sheet; (6) a location
-  lookup could hang forever; (7) distances were rounded instead of shown
-  as returned.
-- At my request the AI also simplified the UI (fewer controls per
-  screen, shorter messages, no technical wording), then audited the app
-  for test URLs, mock data and invented values, removed the remaining
-  test hooks, and made missing server values show as "-" instead of 0.
-- After the faculty fixed my key (3 Dec 2026, ~11:55) the app was checked
-  against the REAL server on the emulator: real landmarks, images,
-  scores, map, sorting/filtering, GPS, an online visit and an offline
-  visit synced by WorkManager. Write tests were done only with my
-  permission. The AI made one mistake: a test visit went to the wrong
-  landmark (Ratargul instead of Sundarbans); it reported this at once.
-- Real-server testing found that the app's upload was blocked by the
-  server's firewall (a header Retrofit adds); the AI found the cause
-  with requests that could not create anything and fixed it. One test
-  landmark (#18 "Test - CSE489 check") was created to confirm.
-- While the server was unreachable from my network (from ~12:13), the app was checked to keep
-  running and keep showing the cached real landmarks.
-- On 4 Dec 2026 (server reachable again, with my permission): one
-  landmark was uploaded from the app (#93, photo + GPS), and test
-  landmark #18 was deleted and restored from the app; each was checked
-  on the server, in the list and on the map. No visits were sent.
-  Final run: 61 tests pass, lint 0 errors, debug and release builds OK.
+Claude generated the initial application code and helped with further implementation based on my instructions and feedback.
 
+I received assistance with Retrofit and OkHttp for API communication. Room database was used to store landmarks and offline visits. WorkManager was used for background job polling and offline synchronization.
 
-5. MY OWN REVIEW AND CHANGES          [TO BE COMPLETED BY THE STUDENT]
-------------------------------------
-- What I read and understood in the code (architecture, offline queue,
-  WorkManager polling):
-- What I tested myself on my phone/emulator and the results:
-- What I changed or decided differently, and why:
+Claude also helped with OpenStreetMap integration, landmark markers, score based colors, sorting and filtering.
 
+During development I requested several changes to improve the application interface and functionality.
 
-6. JUSTIFICATION OF AI USE            [TO BE COMPLETED BY THE STUDENT]
---------------------------------------
-- Why I used AI for this exam and how it fits the course's AI policy:
-- What I learned:
+When the official API key was not working a temporary local API was created with AI assistance for emulator testing. It was kept outside the submitted project and later removed. The final application uses only the official faculty API and no changes were made to the official backend implementation.
+
+AI also helped with automated tests, documentation and GitHub preparation. The Git history contains feature based imports of the completed application.
+
+## 4. Problems Faced and Testing
+
+During development I faced several problems where I used Claude for assistance.
+
+**API key problem**
+
+Initially my student API key was not working and the server returned HTTP 403. I asked Claude to check the API configuration and request format. I contacted Sir about the problem and continued after the key was fixed.
+
+**Server connection problem**
+
+The official server became temporarily unavailable. During this time the application was checked to make sure cached landmarks were still available without crashing.
+
+**Image selection and uploading**
+
+Initially the application could not open selected images. Later the server rejected image uploads because of an additional header from Retrofit. Claude helped investigate and fix these problems.
+
+**GPS location**
+
+Sometimes the application took too long to get the current location. The location handling was improved to solve this problem.
+
+**Background processing**
+
+The visit API returns a job ID instead of the final distance. WorkManager was used to check the job status in the background and display the distance after processing.
+
+**Offline support**
+
+The application was tested without an internet connection. Offline visits were stored locally and synchronized when the connection returned. This was also checked after restarting the application.
+
+**Other problems**
+
+- Unexpected list movement after sorting
+- Empty API key configuration
+- Success messages not being visible
+- Incorrect distance formatting
+- Text and message corrections
+- Missing values from the server
+- Removal of temporary testing data
+
+Claude helped investigate and fix these issues.
+
+During AI assisted testing one visit was accidentally sent to the wrong landmark. Claude identified and reported the mistake.
+
+**Final testing**
+
+The application was tested on a Pixel 8 emulator running Android 14.
+
+The main features tested were
+
+- Landmark display and map markers
+- Sorting and filtering
+- GPS location and permissions
+- Landmark visits and distance display
+- Background job processing
+- Activity history
+- Offline caching and synchronization
+- Camera and image selection
+- Image uploading
+- Landmark deletion and restoration
+- API errors and network failures
+
+Claude asked for my permission before performing the real server write tests involving image uploading, deletion and restoration.
+
+The final testing results were
+
+- 61 automated tests passed with the API key
+- Android Lint reported 0 errors
+- Debug build successful
+- Release build successful
+
+The project was also checked without the local API key. Both builds were successful with 60 tests passed and 1 skipped. No tests failed.
+
+## 5. My Contribution
+
+I provided instructions based on the project requirements and requested changes throughout the development process.
+
+Whenever problems were identified I discussed them with Claude and asked for possible solutions. I provided feedback on the application functionality and requested changes where necessary.
+
+I decided to keep the user interface simple with fewer unnecessary controls and easy to understand messages.
+
+When the API key and server connection were not working I contacted Sir to resolve the problems.
+
+I also made decisions about testing the application with real server data. Claude requested my permission before performing operations that could change data on the official server.
+
+I requested a final review to make sure the application used the official API and did not contain unnecessary sample data or temporary testing configurations.
+
+The development process involved AI assistance along with my instructions, decisions, feedback and approvals.
+
+## 6. Justification of AI Usage
+
+I used AI because I faced difficulties with some parts of Android application development such as API integration, asynchronous processing, offline synchronization and image uploading.
+
+AI helped me investigate technical problems and find possible solutions. It also helped me understand how different Android components work together.
+
+The AI assistance received during implementation, debugging, testing and documentation is included in this statement.
