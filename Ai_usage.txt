@@ -1,104 +1,99 @@
 AI USAGE STATEMENT
 
-CSE 489 Lab Exam - Smart Geo-Tagged Landmarks (v5)  
+CSE 489 Lab Exam - Smart Geo-Tagged Landmarks  
 Student: Arafat Haque Biswas  
 Student ID: 24241325
 
 ## 1. Tool Used
 
-I used Claude Code through VS Code on 3 and 4 December 2026 for development assistance, debugging and testing.
+I used Claude Code through VS Code for development assistance and debugging. I also used Google to research different Android development topics and find the necessary resources.
 
-## 2. Purpose of AI Usage
+## 2. How I Used AI
 
-At the beginning I used Claude to help organize the project requirements and prepare a development roadmap. Whenever I faced a technical problem or needed an improvement I asked Claude for assistance.
+Before starting each feature I read the requirements and searched on Google to understand how to implement it. I downloaded the necessary resources and dependencies and tried to implement the features myself first.
 
-The main areas where I used AI were
+Whenever I faced an error I tried to find out what went wrong and why it happened. When I could not solve a problem on my own I asked Claude for help with that specific part.
 
-- Gradle configuration and dependencies
-- REST API integration
-- GPS location and map integration
+I did not complete the application using a single prompt. A feature usually required two to four prompts depending on the problems I faced and the changes needed.
+
+Sometimes the first solution did not work properly so I had to provide further instructions and explain the problem again.
+
+I used AI assistance mainly for implementation difficulties, debugging, API related problems and testing.
+
+## 3. AI Contribution
+
+Claude helped generate application code based on my instructions and assisted me when I faced difficulties during development.
+
+Some of the areas where I received assistance were
+
+- API request and response handling
+- Gradle configuration and dependency issues
+- GPS location handling
 - Room database and offline caching
-- WorkManager and background processing
-- Image selection and uploading
-- Landmark creation, deletion and restoration
-- UI improvements and error handling
+- WorkManager and background job processing
+- Image selection and multipart uploading
+- Error handling and UI improvements
 - Automated testing and documentation
 
-## 3. AI Assisted Development
+I used separate prompts for different problems and requested further changes when the results did not work as expected.
 
-Claude generated the initial application code and helped with further implementation based on my instructions and feedback.
-
-I received assistance with Retrofit and OkHttp for API communication. Room database was used to store landmarks and offline visits. WorkManager was used for background job polling and offline synchronization.
-
-Claude also helped with OpenStreetMap integration, landmark markers, score based colors, sorting and filtering.
-
-During development I requested several changes to improve the application interface and functionality.
-
-When the official API key was not working a temporary local API was created with AI assistance for emulator testing. It was kept outside the submitted project and later removed. The final application uses only the official faculty API and no changes were made to the official backend implementation.
-
-AI also helped with automated tests, documentation and GitHub preparation. The Git history contains feature based imports of the completed application.
+When the official API key was not working a temporary local API was created for emulator testing. It was kept outside the submitted project and later removed. The final application uses the official faculty API.
 
 ## 4. Problems Faced and Testing
 
-During development I faced several problems where I used Claude for assistance.
-
 **API key problem**
 
-Initially my student API key was not working and the server returned HTTP 403. I asked Claude to check the API configuration and request format. I contacted Sir about the problem and continued after the key was fixed.
+Initially the API was returning HTTP 403. I tried to understand whether I was using the API correctly or whether there was a problem with the key.
+
+I searched for possible reasons and asked Claude to help investigate the request format and configuration. I also contacted Sir regarding the problem. After the key was fixed the application was tested using real server data.
 
 **Server connection problem**
 
-The official server became temporarily unavailable. During this time the application was checked to make sure cached landmarks were still available without crashing.
+At one point the server was not reachable from my network. I tried to understand whether the problem was in my application or the server connection.
+
+During this time the offline functionality was checked using previously cached landmarks.
 
 **Image selection and uploading**
 
-Initially the application could not open selected images. Later the server rejected image uploads because of an additional header from Retrofit. Claude helped investigate and fix these problems.
+There were problems opening selected images and uploading them to the server. After investigating the problem with Claude it was found that an additional header from Retrofit was causing the server to reject the upload.
 
-**GPS location**
+The problem was fixed and the image upload was tested again using the official server.
 
-Sometimes the application took too long to get the current location. The location handling was improved to solve this problem.
+**GPS and background processing**
 
-**Background processing**
+I studied how GPS location and WorkManager work in Android. I tried to understand how the visit request returns a job ID and how the application should check the job status to get the distance.
 
-The visit API returns a job ID instead of the final distance. WorkManager was used to check the job status in the background and display the distance after processing.
+I received assistance with implementing and debugging this process.
 
 **Offline support**
 
-The application was tested without an internet connection. Offline visits were stored locally and synchronized when the connection returned. This was also checked after restarting the application.
+I researched how Room database and WorkManager can be used together to store offline visits and synchronize them when the internet connection returns.
+
+AI helped with implementation difficulties and testing the background synchronization.
 
 **Other problems**
+
+Some other problems found during development were
 
 - Unexpected list movement after sorting
 - Empty API key configuration
 - Success messages not being visible
+- GPS location taking too much time
 - Incorrect distance formatting
-- Text and message corrections
 - Missing values from the server
-- Removal of temporary testing data
+- Unnecessary controls in the user interface
 
-Claude helped investigate and fix these issues.
+I requested changes and used AI assistance to resolve these problems.
 
-During AI assisted testing one visit was accidentally sent to the wrong landmark. Claude identified and reported the mistake.
+During AI assisted testing one visit was accidentally sent to the wrong landmark. Claude reported the mistake.
+
+Claude requested my permission before performing operations that could change data on the official server.
 
 **Final testing**
 
-The application was tested on a Pixel 8 emulator running Android 14.
+The application was tested using a Pixel 8 emulator running Android 14.
 
-The main features tested were
-
-- Landmark display and map markers
-- Sorting and filtering
-- GPS location and permissions
-- Landmark visits and distance display
-- Background job processing
-- Activity history
-- Offline caching and synchronization
-- Camera and image selection
-- Image uploading
-- Landmark deletion and restoration
-- API errors and network failures
-
-Claude asked for my permission before performing the real server write tests involving image uploading, deletion and restoration.
+The testing covered landmark display, map markers, sorting, filtering, GPS location, visits, background processing, offline synchronization, image uploading, deletion and restoration.
 
 The final testing results were
 
@@ -111,24 +106,27 @@ The project was also checked without the local API key. Both builds were success
 
 ## 5. My Contribution
 
-I provided instructions based on the project requirements and requested changes throughout the development process.
+I started by reading the project requirements and researching the topics that were needed for each feature.
 
-Whenever problems were identified I discussed them with Claude and asked for possible solutions. I provided feedback on the application functionality and requested changes where necessary.
+I searched on Google and downloaded the necessary resources. I tried to implement the features myself before asking Claude for assistance.
 
-I decided to keep the user interface simple with fewer unnecessary controls and easy to understand messages.
+When something did not work I tried to identify the mistake and understand the reason behind it. If I was unable to solve the problem I explained it to Claude and asked for help.
 
-When the API key and server connection were not working I contacted Sir to resolve the problems.
+I provided instructions separately for different features and problems. In many cases I needed multiple prompts to get the expected result.
 
-I also made decisions about testing the application with real server data. Claude requested my permission before performing operations that could change data on the official server.
+I also made decisions about the application functionality and requested changes to make the interface simple and user friendly.
 
-I requested a final review to make sure the application used the official API and did not contain unnecessary sample data or temporary testing configurations.
+When the API key and server connection were not working I contacted Sir and tried to understand the reason behind the problems.
 
-The development process involved AI assistance along with my instructions, decisions, feedback and approvals.
+I reviewed the development progress and gave permission before Claude performed real server operations.
+
+My contribution included research, initial implementation attempts, problem solving, planning, providing instructions, reviewing results and making decisions throughout the development process.
 
 ## 6. Justification of AI Usage
 
-I used AI because I faced difficulties with some parts of Android application development such as API integration, asynchronous processing, offline synchronization and image uploading.
+I used AI mainly when I faced difficulties during development. I tried to understand and solve the problems myself before asking for assistance.
 
-AI helped me investigate technical problems and find possible solutions. It also helped me understand how different Android components work together.
+Using AI helped me understand my mistakes and find solutions to technical problems.
 
-The AI assistance received during implementation, debugging, testing and documentation is included in this statement.
+Through this project I gained a better understanding of REST API integration, GPS location, Room database, WorkManager, offline synchronization and Android application development.
+The AI assistance received during development, debugging, testing and documentation is disclosed in this statement.
