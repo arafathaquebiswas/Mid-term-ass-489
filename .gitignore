@@ -1,0 +1,36 @@
+# Build output (the submission must not contain build folders)
+build/
+app/build/
+app/release/
+app/debug/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.hprof
+*.log
+
+# Machine-specific config — holds sdk.dir and your API key, never commit
+local.properties
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Signing material and credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+
+# Course material provided by the instructor (not part of the submission)
+CSE_489_Lab_Exam_v5.pdf
+API_Reference.html
